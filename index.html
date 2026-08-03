@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Night Shift Desk — Fiverr Reply & Checklist Assistant</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+  :root {
+    --ink: #16181d;
+    --paper: #f3f1ea;
+    --panel: #ffffff;
+    --line: #d9d5c9;
+    --accent: #2f5d50;
+    --accent-soft: #e3ece8;
+    --amber: #b9852f;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  .app {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+  header.top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 16px;
+    margin-bottom: 8px;
+  }
+  .brand {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h1 {
+    font-size: 28px;
+    margin: 4px 0 0;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .clock {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #6b6558;
+    text-align: right;
+  }
+  .subhead {
+    color: #6b6558;
+    font-size: 14px;
+    margin: 10px 0 32px;
+    max-width: 620px;
+    line-height: 1.5;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+  }
+  .tab {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-bottom: none;
+    cursor: pointer;
+    color: #6b6558;
+  }
+  .tab.active {
+    background: var(--panel);
+    color: var(--ink);
+    border-color: var(--ink);
+    font-weight: 600;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--ink);
+    padding: 28px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6b6558;
+    margin-bottom: 6px;
+  }
+  select, textarea, input[type="text"] {
+    width: 100%;
+    font-size: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    background: #fdfcf9;
+    color: var(--ink);
+    font-family: inherit;
+    margin-bottom: 18px;
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 200px; }
+  button.primary {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  button.primary:hover { background: #24483e; }
+  .output {
+    margin-top: 22px;
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 18px 20px;
+    font-size: 14.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    position: relative;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--ink);
+    color: white;
+    border: none;
+    font-size: 11px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14.5px;
+  }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-item input { margin-top: 3px; }
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    background: var(--amber);
+    color: white;
+    padding: 2px 7px;
+    margin-left: 8px;
+    letter-spacing: 0.05em;
+  }
+  footer {
+    margin-top: 48px;
+    font-size: 12px;
+    color: #948d7d;
+    font-family: var(--mono);
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  .disclaimer {
+    font-size: 12px;
+    color: #6b6558;
+    margin-top: 14px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+const REPLY_SCENARIOS = {
+  inquiry: {
+    label: "Buyer asking about service / pricing",
+    build: ({ name, lang, turnaround }) =>
+`Hi ${name || "there"},
+
+Thanks for reaching out! I offer AI-powered voice dubbing (ElevenLabs) and translation between ${lang || "Urdu, English, and Arabic"}. For your project, I can deliver natural-sounding, timing-synced dubbed audio/video.
+
+Turnaround is typically ${turnaround || "24-48 hours"} depending on length. Could you share the source file (or a link) and your target language so I can give you an accurate quote?
+
+Looking forward to working with you!`
+  },
+  revision: {
+    label: "Buyer requesting a revision",
+    build: ({ name, detail }) =>
+`Hi ${name || "there"},
+
+Thanks for the feedback — happy to make this right. I'll revise the ${detail || "dubbed audio"} based on your notes and send an updated version shortly.
+
+Could you point to the specific timestamp(s) or section where the change is needed? That'll help me get it spot-on in this pass.`
+  },
+  delay: {
+    label: "Notifying buyer of a short delay",
+    build: ({ name, newEta }) =>
+`Hi ${name || "there"},
+
+Quick update on your order — I need a little more time to make sure the quality is right before delivery. New expected delivery: ${newEta || "within the next few hours"}.
+
+Thanks for your patience, and sorry for any inconvenience. I'll have it to you as soon as it's ready.`
+  },
+  delivery: {
+    label: "Delivering completed order",
+    build: ({ name, detail }) =>
+`Hi ${name || "there"},
+
+Your order is complete! I've delivered the ${detail || "dubbed video"} — please check the attached file.
+
+If anything needs adjusting, let me know and I'll take care of it. If you're happy with the result, a review would really help me as I'm still building up my Fiverr profile. Thanks so much for your order!`
+  },
+};
+
+function ReplyComposer() {
+  const [scenario, setScenario] = useState("inquiry");
+  const [name, setName] = useState("");
+  const [lang, setLang] = useState("");
+  const [turnaround, setTurnaround] = useState("");
+  const [detail, setDetail] = useState("");
+  const [newEta, setNewEta] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const message = useMemo(() => {
+    const s = REPLY_SCENARIOS[scenario];
+    return s.build({ name, lang, turnaround, detail, newEta });
+  }, [scenario, name, lang, turnaround, detail, newEta]);
+
+  const copy = () => {
+    navigator.clipboard.writeText(message);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <div className="panel">
+      <label>Scenario</label>
+      <select value={scenario} onChange={e => setScenario(e.target.value)}>
+        {Object.entries(REPLY_SCENARIOS).map(([key, s]) => (
+          <option key={key} value={key}>{s.label}</option>
+        ))}
+      </select>
+
+      <div className="row">
+        <div>
+          <label>Buyer name (optional)</label>
+          <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. John" />
+        </div>
+        {scenario === "inquiry" && (
+          <>
+            <div>
+              <label>Language pair</label>
+              <input type="text" value={lang} onChange={e => setLang(e.target.value)} placeholder="Urdu ↔ English" />
+            </div>
+            <div>
+              <label>Turnaround</label>
+              <input type="text" value={turnaround} onChange={e => setTurnaround(e.target.value)} placeholder="24-48 hours" />
+            </div>
+          </>
+        )}
+        {(scenario === "revision" || scenario === "delivery") && (
+          <div>
+            <label>What / detail</label>
+            <input type="text" value={detail} onChange={e => setDetail(e.target.value)} placeholder="dubbed audio, translated doc..." />
+          </div>
+        )}
+        {scenario === "delay" && (
+          <div>
+            <label>New ETA</label>
+            <input type="text" value={newEta} onChange={e => setNewEta(e.target.value)} placeholder="within 6 hours" />
+          </div>
+        )}
+      </div>
+
+      <div className="output">
+        <button className="copy-btn" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        {message}
+      </div>
+      <p className="disclaimer">
+        Drafts are generated locally in your browser from editable templates — always read
+        and personalize before sending. This tool does not access Fiverr's platform,
+        automate messages, or violate Fiverr's Terms of Service; it only prepares text
+        for you to paste yourself.
+      </p>
+    </div>
+  );
+}
+
+const CHECKLIST_TEMPLATES = {
+  dubbing: [
+    "Confirm source file received and playable",
+    "Confirm target language & dialect with buyer",
+    "Check source audio quality (noise, clipping)",
+    "Run ElevenLabs Dubbing Studio pass",
+    "Review speaker similarity / voice match",
+    "Check timing & lip-sync alignment",
+    "Proofread dubbed script for accuracy",
+    "Export final file in requested format",
+    "Deliver on Fiverr with short delivery note",
+    "Ask politely for a review after delivery",
+  ],
+  translation: [
+    "Confirm source document & word count",
+    "Confirm target language & formality level",
+    "Check for domain-specific terms (legal, medical, etc.)",
+    "Translate first draft",
+    "Self-review for accuracy & tone",
+    "Check formatting matches original",
+    "Proofread final version",
+    "Deliver file with brief summary note",
+    "Ask politely for a review after delivery",
+  ],
+};
+
+function Checklist() {
+  const [type, setType] = useState("dubbing");
+  const [checked, setChecked] = useState({});
+
+  const items = CHECKLIST_TEMPLATES[type];
+  const doneCount = items.filter((_, i) => checked[type + i]).length;
+
+  const toggle = (i) => {
+    setChecked(prev => ({ ...prev, [type + i]: !prev[type + i] }));
+  };
+
+  return (
+    <div className="panel">
+      <label>Order type</label>
+      <select value={type} onChange={e => setType(e.target.value)}>
+        <option value="dubbing">AI Voice Dubbing</option>
+        <option value="translation">Translation</option>
+      </select>
+
+      <div style={{ marginBottom: 12, fontFamily: "var(--mono)", fontSize: 12, color: "#6b6558" }}>
+        {doneCount} / {items.length} complete
+      </div>
+
+      {items.map((item, i) => (
+        <label key={i} className="checklist-item" style={{ cursor: "pointer" }}>
+          <input
+            type="checkbox"
+            checked={!!checked[type + i]}
+            onChange={() => toggle(i)}
+          />
+          <span style={{ textDecoration: checked[type + i] ? "line-through" : "none", color: checked[type + i] ? "#948d7d" : "inherit" }}>
+            {item}
+          </span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function App() {
+  const [tab, setTab] = useState("reply");
+  const now = new Date();
+
+  return (
+    <div className="app">
+      <header className="top">
+        <div>
+          <div className="brand">Night Shift Desk</div>
+          <h1>Fiverr Reply &amp; Checklist Assistant</h1>
+        </div>
+        <div className="clock">
+          {now.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}
+        </div>
+      </header>
+      <p className="subhead">
+        A lightweight local tool for drafting buyer message replies and tracking
+        order steps for AI dubbing &amp; translation gigs — built for personal
+        Fiverr workflow, not affiliated with or connected to Fiverr's platform.
+      </p>
+
+      <div className="tabs">
+        <button className={"tab " + (tab === "reply" ? "active" : "")} onClick={() => setTab("reply")}>Reply Composer</button>
+        <button className={"tab " + (tab === "checklist" ? "active" : "")} onClick={() => setTab("checklist")}>Order Checklist</button>
+      </div>
+
+      {tab === "reply" ? <ReplyComposer /> : <Checklist />}
+
+      <footer>
+        Night Shift Desk — built with React · No data leaves your browser
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
